@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="agent-approval-definitions" targetNamespace="http://bpmn.io/schema/bpmn" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:process id="agent-approval-demo" name="Agent proposes, a person approves" isExecutable="true">
+    <bpmn:startEvent id="start" name="Case received">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:scriptTask id="propose" name="Agent proposes a fix (scripted)">
+      <bpmn:extensionElements><zeebe:script expression="={&#10;  action: if caseData.photoShowsDamage then &#34;refund&#34; else &#34;ask for a photo&#34;,&#10;  amount: if caseData.photoShowsDamage then caseData.orderAmount else 0,&#10;  why: if caseData.photoShowsDamage then &#34;The photo shows damage.&#34; else &#34;There is no photo of the damage.&#34;,&#10;  proposedBy: &#34;agent-1&#34;&#10;}" resultVariable="proposal" /></bpmn:extensionElements>
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:userTask id="approval" name="Human Approval">
+      <bpmn:extensionElements><zeebe:userTask /><zeebe:formDefinition formId="agent-approval-form" bindingType="deployment" /><zeebe:assignmentDefinition assignee="demo" /><zeebe:taskListeners><zeebe:taskListener eventType="completing" type="check-approval" retries="3" /></zeebe:taskListeners></bpmn:extensionElements>
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="approved" name="Approved?" default="f6">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="refund" name="Carry out the fix (simulated)">
+      <bpmn:extensionElements><zeebe:taskDefinition type="carry-out-simulated" retries="3" /></bpmn:extensionElements>
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="record" name="Record the decision">
+      <bpmn:extensionElements><zeebe:taskDefinition type="record-decision" retries="3" /></bpmn:extensionElements>
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end" name="Case closed">
+      <bpmn:incoming>f7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="propose" />
+    <bpmn:sequenceFlow id="f2" sourceRef="propose" targetRef="approval" />
+    <bpmn:sequenceFlow id="f3" sourceRef="approval" targetRef="approved" />
+    <bpmn:sequenceFlow id="f4" name="yes" sourceRef="approved" targetRef="refund"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=decision = "approve"</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f5" sourceRef="refund" targetRef="record" />
+    <bpmn:sequenceFlow id="f6" name="no" sourceRef="approved" targetRef="record" />
+    <bpmn:sequenceFlow id="f7" sourceRef="record" targetRef="end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="diagram"><bpmndi:BPMNPlane id="plane" bpmnElement="agent-approval-demo">
+    <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="160" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="138" y="244" width="80" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="propose_di" bpmnElement="propose"><dc:Bounds x="250" y="180" width="120" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="approval_di" bpmnElement="approval"><dc:Bounds x="430" y="180" width="120" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="approved_di" bpmnElement="approved" isMarkerVisible="true"><dc:Bounds x="615" y="195" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="600" y="173" width="80" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="refund_di" bpmnElement="refund"><dc:Bounds x="730" y="180" width="120" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="record_di" bpmnElement="record"><dc:Bounds x="920" y="180" width="120" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="1110" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1088" y="244" width="80" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="196" y="220" /><di:waypoint x="250" y="220" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="370" y="220" /><di:waypoint x="430" y="220" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="550" y="220" /><di:waypoint x="615" y="220" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="665" y="220" /><di:waypoint x="730" y="220" /><bpmndi:BPMNLabel><dc:Bounds x="677" y="200" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="850" y="220" /><di:waypoint x="920" y="220" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="640" y="245" /><di:waypoint x="640" y="320" /><di:waypoint x="980" y="320" /><di:waypoint x="980" y="260" /><bpmndi:BPMNLabel><dc:Bounds x="652" y="265" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="1040" y="220" /><di:waypoint x="1110" y="220" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

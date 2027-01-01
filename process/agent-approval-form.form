@@ -1,0 +1,78 @@
+{
+  "id": "agent-approval-form",
+  "type": "default",
+  "schemaVersion": 18,
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.8.0",
+  "components": [
+    {
+      "type": "text",
+      "id": "t1",
+      "text": "## The agent suggests a fix\nCheck the facts before you decide. All data here is invented."
+    },
+    {
+      "type": "textfield",
+      "id": "c1",
+      "key": "caseData.caseId",
+      "label": "Case",
+      "readonly": true
+    },
+    {
+      "type": "textfield",
+      "id": "c2",
+      "key": "caseData.complaint",
+      "label": "What the customer reported",
+      "readonly": true
+    },
+    {
+      "type": "textfield",
+      "id": "c3",
+      "key": "proposal.action",
+      "label": "Suggested fix",
+      "readonly": true
+    },
+    {
+      "type": "number",
+      "id": "c4",
+      "key": "proposal.amount",
+      "label": "Amount in dollars",
+      "readonly": true
+    },
+    {
+      "type": "textfield",
+      "id": "c5",
+      "key": "proposal.why",
+      "label": "Why the agent suggests it",
+      "readonly": true
+    },
+    {
+      "type": "radio",
+      "id": "c6",
+      "key": "decision",
+      "label": "Your decision",
+      "values": [
+        {
+          "label": "Approve",
+          "value": "approve"
+        },
+        {
+          "label": "Reject",
+          "value": "reject"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "type": "textarea",
+      "id": "c7",
+      "key": "reason",
+      "label": "Your reason",
+      "validate": {
+        "required": true,
+        "minLength": 5
+      }
+    }
+  ]
+}
